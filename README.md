@@ -7,6 +7,7 @@ Two-player browser games on one keyboard. Play: https://rakandouli.github.io/dga
 | `index.html` | Start page, pick screen and styles |
 | `core.js` | Characters, hair, clothes, saving, keys, sound, main loop |
 | `heel-fight.js` | Heel fight |
+| `air-hockey.js` | Air hockey on a table, one or two pucks |
 | `ice-hockey.js` | Ice hockey |
 
 ## Add a game
@@ -23,7 +24,8 @@ Two-player browser games on one keyboard. Play: https://rakandouli.github.io/dga
    - `hud()`: two of `{on, max, text}` for the score bars
    - `demo()`: a nice still moment for the start page picture
    - `draw()`: draw it. `figure(p)` draws a character at 0,0
-   - `weapons:true` to show the weapon tab, `skate:true` for skates and a stick
+   - `weapons:true` to show the weapon tab, `skate:true` for skates and a stick, `bare:true` for empty hands
+   - `color` for its start page card, and `options` for choices on the pick screen (see `air-hockey.js`)
 3. When someone wins, set `wins` and call `matchOver(i)`. If `bot` is true, the computer plays player 1.
 4. Add `<script src="my-game.js"></script>` at the end of `index.html`. The start page picks it up by itself.
 

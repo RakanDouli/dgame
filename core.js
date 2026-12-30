@@ -47,6 +47,15 @@ const okPick=v=>Array.isArray(v)&&v.length===2&&v.every(q=>CHARS[q?.c]&&WEAP[q?.
 let pick=[{c:0,w:0},{c:5,w:4}].map(tidy),used=pick;
 try{const v=JSON.parse(localStorage.getItem('heel-picks'));if(okPick(v))pick=v.map(tidy)}catch(e){}
 
+// Choices a game offers on its pick screen, such as the number of pucks
+const opt={pucks:1};
+try{const v=JSON.parse(localStorage.getItem('game-options'));if(v&&[1,2].includes(v.pucks))opt.pucks=v.pucks}catch(e){}
+function options(){
+  $('opts').replaceChildren(...Object.entries(G.options||{}).map(([k,[label,list]])=>{const d=document.createElement('div');d.append(label);
+    for(const v of list){const b=document.createElement('button');b.textContent=v;b.setAttribute('aria-label',label+': '+v);b.setAttribute('aria-pressed',opt[k]===v);
+      b.onclick=()=>{opt[k]=v;options();$('opts').querySelector('[aria-pressed=true]')?.focus();try{localStorage.setItem('game-options',JSON.stringify(opt))}catch(e){}};d.append(b)}return d}));
+}
+
 // Saved characters: a copy in this browser, plus the shared list when the page runs on Claude
 const good=q=>q&&typeof q.id==='string'&&/^[a-z0-9]{4,20}$/.test(q.id)&&typeof q.n==='string'&&CHARS[q.c]&&WEAP[q.w];
 let saved=[],db=null;
@@ -93,7 +102,7 @@ function pause(){
 }
 function mute(){muted=!muted;$('mute').textContent=muted?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',muted)}
 
-// ---------- start page and routing: #heel-fight, #ice-hockey ----------
+// ---------- start page and routing: #heel-fight, #air-hockey ----------
 function route(){
   const q=GAMES.find(v=>'#'+v.id===location.hash)||null;
   if(q===G&&mode!=='hub')return;
@@ -103,7 +112,7 @@ function route(){
   mode='menu';bot=false;wins=[0,0];used=pick;document.title=q.name;
   $('keys0').innerHTML=q.keys[0];$('keys1').innerHTML=q.keys[1];
   [0,1].forEach(i=>{$('tw'+i).hidden=!q.weapons;if(!q.weapons&&tab[i]==='w')tab[i]='h'});
-  size();G.start();say('');hud();picks();show(q.name,q.how);
+  size();G.start();say('');hud();picks();options();show(q.name,q.how);
 }
 function posters(){
   if(mode!=='hub')return;const keepIt=[g,W,H,S,ox,oy,ps,used,G];
@@ -284,17 +293,17 @@ function figure(p){
   ell(16,-119,2.6,2,sk2);if(M)ell(-5,-119,3.5,5,sk2);else ell(-4,-111,3,5,'#ffe27a');
   if(p.slow>0)for(const [x,y,q] of [[-6,-60,9],[7,-82,7],[4,-46,8],[-9,-88,6],[0,-138,8]]){ell(x,y,q,q*.8,'#fff3e0');ell(x+2,y+q*.7,q*.35,q*.7,'#fff3e0')}
   // arm, with a weapon or a hockey stick
-  const ang=p.skate?(p.ch>=0?1.3+p.ch*.5:p.arm>0?.3:.85):p.ch>=0?-2.3-p.ch*.5:p.arm>0?-.35:.9;
+  const ang=p.bare?(p.arm>0?-.9:.2):p.skate?(p.ch>=0?1.3+p.ch*.5:p.arm>0?.3:.85):p.ch>=0?-2.3-p.ch*.5:p.arm>0?-.35:.9;
   if(p.skate&&!p.fall){g.save();g.translate(24,-62);g.rotate(p.ch>=0?p.ch*1.1:p.arm>0?-.5:0);line('M-14-26L20 58H36','#7a4a24',6);line('M24 58H38',COL[p.i],6);g.restore()}
   g.save();g.translate(4,-90);g.rotate(ang);if(M){line('M0 2L15 4',c,11);line('M15 4L24 1',c,10);line('M26 0L31-1',skin,7)}else line('M0 0L15 3L30-1',skin,7);
-  if(!p.skate&&p.hp&&(p.load<=0||p.ch>=0)){g.translate(33,-4);g.rotate(-ang*.6);g.scale(p.boot?1:.95,p.boot?1:.95);item(p.i,p.w,p.boot)}
+  if(!p.skate&&!p.bare&&p.hp&&(p.load<=0||p.ch>=0)){g.translate(33,-4);g.rotate(-ang*.6);g.scale(p.boot?1:.95,p.boot?1:.95);item(p.i,p.w,p.boot)}
   g.restore();g.restore();
 }
 function previews(){
   const main=g;
   pick.forEach((q,i)=>{
     g=$('pc'+i).getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,240,292);g.setTransform(1.58,0,0,1.58,120-(i?-10:10),274);
-    figure({...player(i),...q,skate:G.skate});
+    figure({...player(i),...q,skate:G.skate,bare:G.bare});
     [...$('wp'+i).children].forEach((b,k)=>{g=b.firstChild.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,80,80);g.setTransform(1.5,0,0,1.5,40,k===3?43:k===7?41:40);item(i,k)});
   });g=main;
 }
@@ -309,7 +318,7 @@ function frame(n){
   requestAnimationFrame(frame);
 }
 function boot(d){
-  $('games').innerHTML=GAMES.map(q=>`<a href="#${q.id}"><canvas id="po-${q.id}"></canvas><h2>${q.name}</h2><p>${q.blurb}</p></a>`).join('');
+  $('games').innerHTML=GAMES.map(q=>`<a href="#${q.id}" style="background:${q.color}"><canvas id="po-${q.id}"></canvas><h2>${q.name}</h2><p>${q.blurb}</p></a>`).join('');
   if(okPick(d?.pick))pick=d.pick.map(tidy);picks();link();
   route();
   if(G&&d?.game===G.id&&(d.mode==='play'||d.mode==='pause')){ // the page was updated mid-match

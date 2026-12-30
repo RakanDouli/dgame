@@ -107,7 +107,7 @@ function fighter(p){
   if(p.tag>0){g.globalAlpha=Math.min(1,p.tag*3);g.font='700 20px Outfit,system-ui,sans-serif';g.textAlign='center';const t=WEAP[p.w].n,w=g.measureText(t).width+24;g.fillStyle='#2a0312';g.beginPath();g.roundRect(p.x-w/2,FLOOR-228,w,32,10);g.fill();g.fillStyle='#fff';g.fillText(t,p.x,FLOOR-205);g.globalAlpha=1}
 }
 addGame({
-  id:'heel-fight',name:'Heel fight',weapons:true,
+  id:'heel-fight',name:'Heel fight',weapons:true,color:'#b3123f',
   blurb:'Throw heels, cakes and bowling balls at each other across the stage.',
   how:'Choose your characters, then start. Hold throw for longer to send it further. Three rounds wins.',
   keys:['<kbd>A</kbd> <kbd>D</kbd> move &nbsp;<kbd>W</kbd> throw<br><kbd>S</kbd> change weapon','<kbd>←</kbd> <kbd>→</kbd> move &nbsp;<kbd>↑</kbd> throw<br><kbd>↓</kbd> change weapon'],

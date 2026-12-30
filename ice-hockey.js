@@ -139,7 +139,7 @@ function skater(p){
   if(p.ch>=0){const y=p.y*SQ-140;g.fillStyle='#122a5c';g.fillRect(p.x-28,y,56,11);g.fillStyle=p.ch>=1?'#e8384f':COL[p.i];g.fillRect(p.x-26,y+2,52*p.ch,7)}
 }
 addGame({
-  id:'ice-hockey',name:'Ice hockey',skate:true,
+  id:'ice-hockey',name:'Ice hockey',skate:true,color:'#1f4aa0',
   blurb:'Skate, steal the puck and beat the goalie. First to five goals.',
   how:'Skate over the puck to take it. Hold the action key to load a shot, and hold up or down to pick a corner. Without the puck, the same key is a body check.',
   keys:['<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> skate<br><kbd>Space</kbd> shoot or check','<kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> skate<br><kbd>Enter</kbd> shoot or check'],
