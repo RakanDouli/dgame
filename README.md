@@ -1,6 +1,6 @@
 # Game night
 
-Two-player browser games on one keyboard. Play: https://rakandouli.github.io/dgame/
+Browser games for one or two players on one keyboard. Play: https://rakandouli.github.io/dgame/
 
 | File | What it holds |
 |---|---|
@@ -9,6 +9,7 @@ Two-player browser games on one keyboard. Play: https://rakandouli.github.io/dga
 | `heel-fight.js` | Heel fight |
 | `air-hockey.js` | Table hockey, one or two pucks |
 | `boxing.js` | Boxing, four keys each |
+| `stress-boxing.js` | Stress boxing, one player, first person |
 
 ## Add a game
 
@@ -25,6 +26,7 @@ Two-player browser games on one keyboard. Play: https://rakandouli.github.io/dga
    - `demo()`: a nice still moment for the start page picture
    - `draw()`: draw it. `figure(p)` draws a character at 0,0
    - `weapons:true` to show the weapon tab, `skate:true` for skates and a stick, `bare:true` for empty hands, `box:true` for boxing gloves
+   - `solo:true` for one player: the pick screen then shows only the opponent
    - `color` for its start page card, and `options` for choices on the pick screen (see `air-hockey.js`)
 3. When someone wins, set `wins` and call `matchOver(i)`. If `bot` is true, the computer plays player 1.
 4. Add `<script src="my-game.js"></script>` at the end of `index.html`. The start page picks it up by itself.

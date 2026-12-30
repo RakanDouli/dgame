@@ -48,8 +48,8 @@ let pick=[{c:0,w:0},{c:5,w:4}].map(tidy),used=pick;
 try{const v=JSON.parse(localStorage.getItem('heel-picks'));if(okPick(v))pick=v.map(tidy)}catch(e){}
 
 // Choices a game offers on its pick screen, such as the number of pucks
-const opt={pucks:1,speed:'Normal'};
-try{const v=JSON.parse(localStorage.getItem('game-options'));if([1,2].includes(v?.pucks))opt.pucks=v.pucks;if(['Slow','Normal','Fast','Crazy'].includes(v?.speed))opt.speed=v.speed}catch(e){}
+const opt={pucks:1,speed:'Normal',back:'No'};
+try{const v=JSON.parse(localStorage.getItem('game-options'));if([1,2].includes(v?.pucks))opt.pucks=v.pucks;if(['Slow','Normal','Fast','Crazy'].includes(v?.speed))opt.speed=v.speed;if(v?.back==='Yes')opt.back='Yes'}catch(e){}
 function options(){
   $('opts').replaceChildren(...Object.entries(G.options||{}).map(([k,[label,list]])=>{const d=document.createElement('div');d.append(label);
     for(const v of list){const b=document.createElement('button');b.textContent=v;b.setAttribute('aria-label',label+': '+v);b.setAttribute('aria-pressed',opt[k]===v);
@@ -87,7 +87,7 @@ function snd(f,to,len,type='sine',v=.14){
 }
 
 const say=t=>$('msg').textContent=t;
-function hud(){G.hud().forEach((h,i)=>{$('h'+i).style.gridTemplateColumns=`repeat(${h.max},1fr)`;$('h'+i).innerHTML=Array.from({length:h.max},(_,k)=>`<i class="${k<h.on?'on':''}"></i>`).join('');$('w'+i).textContent=h.text;$('n'+i).textContent=who(i)})}
+function hud(){G.hud().forEach((h,i)=>{$('h'+i).style.gridTemplateColumns=`repeat(${h.max},1fr)`;$('h'+i).innerHTML=Array.from({length:h.max},(_,k)=>`<i class="${k<h.on?'on':''}"></i>`).join('');$('w'+i).textContent=h.text;$('n'+i).textContent=G.names?G.names()[i]:who(i)})}
 const clearKeys=()=>keys.forEach(k=>{for(const n in k)k[n]=false});
 function start(b){
   bot=b;used=pick.map(q=>({...q}));wins=[0,0];bits=[];clearKeys();
@@ -102,16 +102,19 @@ function pause(){
 }
 function mute(){muted=!muted;$('mute').textContent=muted?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',muted)}
 
-// ---------- start page and routing: #heel-fight, #air-hockey, #boxing ----------
+// ---------- start page and routing: #heel-fight, #air-hockey, #boxing, #stress-boxing ----------
 function route(){
   const q=GAMES.find(v=>'#'+v.id===location.hash)||null;
   if(q===G&&mode!=='hub')return;
   G=q;clearKeys();bits=[];say('');document.body.dataset.game=q?q.id:'';
   $('hub').hidden=!!q;$('stage').hidden=!q;
   if(!q){mode='hub';document.title='Game night';posters();return}
-  mode='menu';bot=false;wins=[0,0];used=pick;document.title=q.name;
+  mode='menu';bot=false;wins=[0,0];used=pick.map(q=>({...q}));document.title=q.name;
   $('keys0').innerHTML=q.keys[0];$('keys1').innerHTML=q.keys[1];
   [0,1].forEach(i=>{$('tw'+i).hidden=!q.weapons;if(!q.weapons&&tab[i]==='w')tab[i]='h'});
+  // a game for one player shows one character to pick: the opponent
+  $('side0').hidden=!!q.solo;$('bot').hidden=!!q.solo;$('two').textContent=q.solo?'Start':'Two players';$('touch').style.display=q.solo?'none':'';
+  $('extra').hidden=!q.extra;if(q.extra)$('extra').textContent=q.extra[0];
   size();G.start();say('');hud();picks();options();show(q.name,q.how);
 }
 function posters(){
@@ -171,6 +174,8 @@ pick.forEach((_,i)=>{
 
 // ---------- keys ----------
 $('two').onclick=()=>start(false);$('bot').onclick=()=>start(true);$('go').onclick=pause;
+$('extra').onclick=e=>{e.currentTarget.blur();if(mode==='play')G.extra[1]()};
+cv.addEventListener('pointerdown',e=>{if(mode==='play'&&G.point){e.preventDefault();const r=cv.getBoundingClientRect();G.point(e.clientX-r.left,e.clientY-r.top)}});
 $('pause').onclick=e=>{e.currentTarget.blur();pause()};$('mute').onclick=e=>{e.currentTarget.blur();mute()};
 addEventListener('blur',()=>{if(mode==='play')pause()});
 addEventListener('keydown',e=>{
@@ -183,7 +188,7 @@ addEventListener('keydown',e=>{
   MAP.forEach((m,i)=>{
     const k=m[e.code];if(!k)return;
     if(mode!=='play'){ // on the pick screen: left and right change character, up and down change weapon or hair
-      if(k==='x')return;e.preventDefault();if(e.repeat||clock-shownAt<.8)return;
+      if(k==='x'||G.solo&&!i)return;e.preventDefault();if(e.repeat||clock-shownAt<.8)return;
       if(k==='l'||k==='r')choose(i,'c',pick[i].c+(k==='r'?1:-1));else{const f=G.weapons?'w':'hs';choose(i,f,pick[i][f]+(k==='u'?1:-1))}
       return}
     e.preventDefault();if(i&&bot||e.repeat)return;keys[i][k]=true;G.key?.(i,k);

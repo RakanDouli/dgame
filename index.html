@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Game night</title>
-<meta name="claude:search" content="Two-player browser games on one keyboard, chosen from an illustrated start page: Heel fight, a throwing duel on a theatre stage, Table hockey, an air hockey table with strikers and one or two pucks, and Boxing, a knockout match with four keys each. Players pick cartoon men and women, change hairstyle, hair colour and clothes colour, name them and save them for any game. Each game can also be played against the computer. Local multiplayer arcade, party games.">
+<meta name="claude:search" content="Browser games for one or two players on one keyboard, chosen from an illustrated start page: Heel fight, a throwing duel on a theatre stage, Table hockey, an air hockey table with strikers and one or two pucks, Boxing, a knockout match with four keys each, and Stress boxing, a relaxed first-person game for one player who punches a cartoon face that bruises. Players pick cartoon men and women, change hairstyle, hair colour and clothes colour, name them and save them for any game. Each game can also be played against the computer. Local multiplayer arcade, party games.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Shrikhand&display=swap">
 <style>
 :root{color-scheme:dark;--wine:#4a0720;--red:#b3123f;--teal:#2fd3c6;--gold:#ffc93c}
@@ -71,6 +71,11 @@ kbd{display:inline-block;font:700 15px/1 Outfit,system-ui,sans-serif;background:
 .btns a{font-weight:700;color:#fff;min-height:44px;display:inline-flex;align-items:center;padding:0 10px}.btns a:focus-visible{outline:3px solid #fff;border-radius:12px}
 /* each game can recolour the shared screen */
 #opts{display:flex;flex-wrap:wrap;column-gap:24px}#opts div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-weight:700}#opts button{min-width:52px;background:#ffffff2b;color:#fff}#opts button[aria-pressed=true]{background:#fff;color:var(--wine)}
+[data-game=stress-boxing]{--wine:#4a1a0c;--red:#d3203a}
+[data-game=stress-boxing] #panel{background:#260b05A6}
+[data-game=stress-boxing] #msg{inset:13% 0 auto;-webkit-text-stroke:8px #4a1a0c;paint-order:stroke fill}
+[data-game=stress-boxing] #c{touch-action:none;cursor:crosshair}
+[data-game=stress-boxing] .pl{grid-template-columns:minmax(0,360px);justify-content:center}
 [data-game=boxing]{--wine:#2a1657;--red:#d3203a}
 [data-game=boxing] #panel{background:#160a30A6}
 [data-game=boxing] #msg{inset:15% 0 auto;-webkit-text-stroke:8px #2a0a14;paint-order:stroke fill}
@@ -80,14 +85,14 @@ kbd{display:inline-block;font:700 15px/1 Outfit,system-ui,sans-serif;background:
 </style></head><body>
 <main id="hub">
  <h1>Game night</h1>
- <p>Two players, one keyboard. Pick a game. Your saved characters work in all of them.</p>
+ <p>Pick a game. Your saved characters work in all of them.</p>
  <div id="games"></div>
 </main>
 <div id="stage" hidden>
 <canvas id="c" role="img" aria-label="The game"></canvas>
 <div id="hud">
  <div class="p"><header><b id="n0">Teal</b><span id="w0"></span></header><div class="bar" id="h0"></div></div>
- <div id="tools"><button id="pause">Pause</button><button id="mute" aria-pressed="false">Sound on</button></div>
+ <div id="tools"><button id="extra" hidden></button><button id="pause">Pause</button><button id="mute" aria-pressed="false">Sound on</button></div>
  <div class="p"><header><b id="n1">Gold</b><span id="w1"></span></header><div class="bar" id="h1"></div></div>
 </div>
 <div id="msg" class="big" aria-live="polite"></div>
@@ -96,7 +101,7 @@ kbd{display:inline-block;font:700 15px/1 Outfit,system-ui,sans-serif;background:
  <p id="sub"></p>
  <div class="btns" style="margin-top:12px"><button id="go" hidden>Resume</button><button id="two">Two players</button><button id="bot">Practise against the computer</button><a href="#">All games</a></div>
  <div id="opts"></div>
- <div class="pl"><section aria-label="Teal">
+ <div class="pl"><section id="side0" aria-label="Teal">
    <select id="sv0" aria-label="Teal: saved characters"></select>
    <div class="who"><button id="pv0" aria-label="Teal: previous character">‹</button><canvas id="pc0" width="240" height="292"></canvas><button id="nx0" aria-label="Teal: next character">›</button></div>
    <div class="seg"><button id="fe0">Female</button><button id="ma0">Male</button></div>
@@ -107,7 +112,7 @@ kbd{display:inline-block;font:700 15px/1 Outfit,system-ui,sans-serif;background:
     <div id="po0"><div class="sw" id="oc0"></div></div>
    </div>
    <div class="sv"><input id="nm0" maxlength="14" autocomplete="off" aria-label="Teal: character name"><button id="sa0">Save</button><button id="de0">Delete</button></div>
-   <div class="ky" id="keys0"></div></section><section aria-label="Gold">
+   <div class="ky" id="keys0"></div></section><section id="side1" aria-label="Gold">
    <select id="sv1" aria-label="Gold: saved characters"></select>
    <div class="who"><button id="pv1" aria-label="Gold: previous character">‹</button><canvas id="pc1" width="240" height="292"></canvas><button id="nx1" aria-label="Gold: next character">›</button></div>
    <div class="seg"><button id="fe1">Female</button><button id="ma1">Male</button></div>
@@ -126,4 +131,5 @@ kbd{display:inline-block;font:700 15px/1 Outfit,system-ui,sans-serif;background:
 <script src="heel-fight.js"></script>
 <script src="air-hockey.js"></script>
 <script src="boxing.js"></script>
+<script src="stress-boxing.js"></script>
 </body></html>
