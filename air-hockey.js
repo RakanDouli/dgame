@@ -1,4 +1,4 @@
-// Air hockey: a table with a striker each, one or two pucks, first to seven.
+// Table (air) hockey: a table with a striker each, one or two pucks, first to seven.
 // Positions are on a flat table with 0,0 at the centre; drawing squashes y by SQ to tilt it.
 {
 // Tuning: change these to change how the game feels
@@ -117,8 +117,8 @@ function puck(u){
   const y=u.y*SQ;ell(u.x+2,y+3,QR,QR*SQ,'#1a061430');ell(u.x,y,QR,QR*SQ,'#a80f1c');ell(u.x,y-4,QR,QR*SQ,'#e8202e');g.strokeStyle='#ff6670';g.lineWidth=1.8;g.beginPath();g.ellipse(u.x,y-4,QR-5,(QR-5)*SQ,0,0,TAU);g.stroke();
 }
 addGame({
-  id:'air-hockey',name:'Air hockey',bare:true,color:'#0f6b75',
-  blurb:'Fast table hockey with one or two pucks. First to seven goals.',
+  id:'air-hockey',name:'Table hockey',bare:true,color:'#0f6b75',
+  blurb:'Fast air hockey with one or two pucks. First to seven goals.',
   state:()=>pucks,
   how:'Move your striker and knock the red puck into the other slot. You stay on your own half. The action key is a quick lunge for a harder hit.',
   options:{pucks:['Pucks',[1,2]]},

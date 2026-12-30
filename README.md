@@ -7,8 +7,7 @@ Two-player browser games on one keyboard. Play: https://rakandouli.github.io/dga
 | `index.html` | Start page, pick screen and styles |
 | `core.js` | Characters, hair, clothes, saving, keys, sound, main loop |
 | `heel-fight.js` | Heel fight |
-| `air-hockey.js` | Air hockey on a table, one or two pucks |
-| `ice-hockey.js` | Ice hockey |
+| `air-hockey.js` | Table hockey, one or two pucks |
 
 ## Add a game
 
