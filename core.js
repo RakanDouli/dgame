@@ -102,7 +102,7 @@ function pause(){
 }
 function mute(){muted=!muted;$('mute').textContent=muted?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',muted)}
 
-// ---------- start page and routing: #heel-fight, #air-hockey ----------
+// ---------- start page and routing: #heel-fight, #air-hockey, #boxing ----------
 function route(){
   const q=GAMES.find(v=>'#'+v.id===location.hash)||null;
   if(q===G&&mode!=='hub')return;
@@ -226,6 +226,16 @@ function curls(a,c,h,sw){
   a.forEach(([x,y,r],i)=>{const X=x+sw*(1+(y+150)/40);g.strokeStyle=h;g.lineWidth=2.2;g.lineCap='round';g.beginPath();g.arc(X,y,r*.62,2.6+i,5.6+i);g.stroke();g.beginPath();g.arc(X+1,y+1,r*.25,i,i+3.6);g.stroke()});
 }
 
+// Boxing arms: p.ext.l and p.ext.r run from -0.5 (pulled back) to 1 (full reach)
+function boxArm(p,far,c,d){
+  const k=p.duck,b=p.bob||0,a=.62*k,e=p.ext[far?'l':'r'],sx=(far?8:0)-20*k+50*Math.sin(a),sy=-40+20*k-50*Math.cos(a)+b;
+  const rest=far?[31,-99]:[19,-90],up=far?[27,-121]:[19,-113],hy=k>.5?-66:-120;
+  let x=rest[0]+(up[0]-rest[0])*p.guard-20*k+27*k,y=rest[1]+(up[1]-rest[1])*p.guard+36*k+b;
+  if(e>=0){x+=(84-x)*e;y+=(hy-y)*e}else{x+=e*44;y+=-e*10}
+  const ex=(sx+x)/2-6*(1-Math.max(0,e)),ey=(sy+y)/2+13*(1-Math.max(0,e));
+  line(`M${sx} ${sy}L${ex} ${ey}L${x-6} ${y}`,far?d:c,9);line(`M${x-9} ${y}L${x-5} ${y}`,'#fff',11);
+  const q=COL[p.i],r=DARK[p.i];ell(x+3,y,12,11,far?r:q);ell(x-1,y-6,6,5,far?q:mix(q,'#ffffff',.3));line(`M${x-2} ${y+5}Q${x+4} ${y+8} ${x+10} ${y+4}`,far?mix(r,'#1a0614',.3):r,2.5);
+}
 // Draws a character standing at 0,0 and about 165 tall. p.skate gives skates and a hockey stick.
 function figure(p){
   const {skin,sk2,m:M,hair:h0,hr2:h2}=CHARS[p.c],c=p.oc||COL[p.i],d=p.oc?mix(p.oc,'#1a0614',.3):DARK[p.i],hair=p.hc||h0,hr2=p.hc?mix(p.hc,'#ffffff',.4):h2,hs=p.hs;
@@ -243,7 +253,9 @@ function figure(p){
     line(`M-5-40L${-7+st*11}-7`,sk2,8);if(p.skate)boot(-6+st*11,1);else ell(-3+st*11,-4,9,4,sk2);
     line(`M6-40L${7-st*11}-12`,skin,8);if(p.skate)boot(8-st*11,0);else{g.save();g.translate(9-st*11,-9);g.scale(.72,.72);shoe(c,d,false);g.restore()}
   }
-  g.rotate(lean);
+  const flat=g.getTransform();
+  if(p.box&&!p.fall){boxArm(p,true,c,d);g.translate(-20*p.duck,20*p.duck+(p.bob||0));g.translate(0,-40);g.rotate(.62*p.duck-(p.stun>0?.16:0)+Math.max(0,p.ext.l,p.ext.r)*.1);g.translate(0,40)}
+  else g.rotate(lean);
   // hair behind the head
   const sw=clamp(-p.vx*p.dir/70,-5,5);
   if(hs===0){ell(-10,-128,23,28,hair);ell(-17,-106,14,19,hair);ell(-20,-124,9,15,hr2)}
@@ -257,11 +269,11 @@ function figure(p){
   if(hs===9)ell(-11,-118,8,10,hair);
   // clothes
   if(M){
-    line('M-10-90L-22-73L-12-60',d,10);ell(-11,-59,4.5,4.5,sk2);
+    if(!p.box){line('M-10-90L-22-73L-12-60',d,10);ell(-11,-59,4.5,4.5,sk2)}
     path('M-17-97Q0-105 16-97L15-66L16-36Q0-32-17-36L-14-64Z',c);path('M-17-97Q-10-101-4-101L-3-34Q-10-34-17-36L-14-64Z',d);
     path('M2-101L15-98L9-66Z','#fff');path('M8-96L12-96L11-74L8-70L6-76Z','#b3123f');line('M2-101L9-66L9-38',d,2);ell(5,-54,1.8,1.8,'#fff');ell(5,-45,1.8,1.8,'#fff');
   }else{
-    line('M-8-90L-20-72L-8-60',sk2,7);
+    if(!p.box)line('M-8-90L-20-72L-8-60',sk2,7);
     path('M-12-98C-14-84-8-80-9-73C-20-62-20-44-15-32L-30-18Q0-8 26-20L14-34C18-48 16-62 9-73C10-80 16-84 12-98Q0-90-12-98Z',c);
     path('M-12-98C-14-84-8-80-9-73C-20-62-20-44-15-32L-30-18Q-18-13-6-13C-10-34-10-52-2-70C-5-82-6-90-6-95Z',d);
     for(const [a,b] of [[6,-50],[2,-38],[9,-60],[10,-28],[3,-83]])ell(a,b,1.8,1.8,'#fff');
@@ -292,6 +304,7 @@ function figure(p){
   if(p.c===4||p.c===9){g.strokeStyle='#2a0312';g.lineWidth=2;g.beginPath();g.arc(11,-122,7,0,TAU);g.moveTo(4,-122);g.lineTo(-5,-121);g.stroke()}
   ell(16,-119,2.6,2,sk2);if(M)ell(-5,-119,3.5,5,sk2);else ell(-4,-111,3,5,'#ffe27a');
   if(p.slow>0)for(const [x,y,q] of [[-6,-60,9],[7,-82,7],[4,-46,8],[-9,-88,6],[0,-138,8]]){ell(x,y,q,q*.8,'#fff3e0');ell(x+2,y+q*.7,q*.35,q*.7,'#fff3e0')}
+  if(p.box){if(!p.fall){g.setTransform(flat);boxArm(p,false,c,d)}g.restore();return}
   // arm, with a weapon or a hockey stick
   const ang=p.bare?(p.arm>0?-.9:.2):p.skate?(p.ch>=0?1.3+p.ch*.5:p.arm>0?.3:.85):p.ch>=0?-2.3-p.ch*.5:p.arm>0?-.35:.9;
   if(p.skate&&!p.fall){g.save();g.translate(24,-62);g.rotate(p.ch>=0?p.ch*1.1:p.arm>0?-.5:0);line('M-14-26L20 58H36','#7a4a24',6);line('M24 58H38',COL[p.i],6);g.restore()}
@@ -303,7 +316,7 @@ function previews(){
   const main=g;
   pick.forEach((q,i)=>{
     g=$('pc'+i).getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,240,292);g.setTransform(1.58,0,0,1.58,120-(i?-10:10),274);
-    figure({...player(i),...q,skate:G.skate,bare:G.bare});
+    figure({...player(i),...q,skate:G.skate,bare:G.bare,box:G.box,duck:0,guard:0,ext:{l:0,r:0}});
     [...$('wp'+i).children].forEach((b,k)=>{g=b.firstChild.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,80,80);g.setTransform(1.5,0,0,1.5,40,k===3?43:k===7?41:40);item(i,k)});
   });g=main;
 }
