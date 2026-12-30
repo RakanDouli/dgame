@@ -48,12 +48,12 @@ let pick=[{c:0,w:0},{c:5,w:4}].map(tidy),used=pick;
 try{const v=JSON.parse(localStorage.getItem('heel-picks'));if(okPick(v))pick=v.map(tidy)}catch(e){}
 
 // Choices a game offers on its pick screen, such as the number of pucks
-const opt={pucks:1};
-try{const v=JSON.parse(localStorage.getItem('game-options'));if(v&&[1,2].includes(v.pucks))opt.pucks=v.pucks}catch(e){}
+const opt={pucks:1,speed:'Normal'};
+try{const v=JSON.parse(localStorage.getItem('game-options'));if([1,2].includes(v?.pucks))opt.pucks=v.pucks;if(['Slow','Normal','Fast','Crazy'].includes(v?.speed))opt.speed=v.speed}catch(e){}
 function options(){
   $('opts').replaceChildren(...Object.entries(G.options||{}).map(([k,[label,list]])=>{const d=document.createElement('div');d.append(label);
     for(const v of list){const b=document.createElement('button');b.textContent=v;b.setAttribute('aria-label',label+': '+v);b.setAttribute('aria-pressed',opt[k]===v);
-      b.onclick=()=>{opt[k]=v;options();$('opts').querySelector('[aria-pressed=true]')?.focus();try{localStorage.setItem('game-options',JSON.stringify(opt))}catch(e){}};d.append(b)}return d}));
+      b.onclick=()=>{opt[k]=v;options();[...$('opts').querySelectorAll('button')].find(q=>q.getAttribute('aria-label')===label+': '+v)?.focus();try{localStorage.setItem('game-options',JSON.stringify(opt))}catch(e){}};d.append(b)}return d}));
 }
 
 // Saved characters: a copy in this browser, plus the shared list when the page runs on Claude

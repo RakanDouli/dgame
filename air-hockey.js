@@ -2,7 +2,9 @@
 // Positions are on a flat table with 0,0 at the centre; drawing squashes y by SQ to tilt it.
 {
 // Tuning: change these to change how the game feels
-const GOALS=7,ACC=3000,DRAG=6.2,LUNGE=520,PMAX=1080,GLIDE=.16,BOUNCE=.9;
+const GOALS=7,ACC=3000,DRAG=6.2,LUNGE=520,GLIDE=.16,BOUNCE=.9;
+// Puck speed: top speed, and how hard a hit sends it off (above 1)
+const PACE={Slow:[600,1.35],Normal:[1080,1.85],Fast:[1650,2.4],Crazy:[2300,3.1]};
 const RX=400,RY=190,CR=88,GM=78,SQ=.6,SR=27,QR=17;
 let pucks=[],hits=[],ready=0,endT=0,note=0;
 const home=i=>i?1:-1; // the end player i defends
@@ -51,12 +53,13 @@ function step(dt){
     const f=Math.exp(-DRAG*dt);p.vx*=f;p.vy*=f;p.x+=p.vx*dt;p.y+=p.vy*dt;
     rim(p,SR,0);if(p.x*h<SR){p.x=h*SR;if(p.vx*h<0)p.vx=0}
   }
+  const [PMAX,KICK]=PACE[opt.speed];
   for(const u of pucks){
     u.x+=u.vx*dt;u.y+=u.vy*dt;const f=Math.exp(-GLIDE*dt);u.vx*=f;u.vy*=f;
     for(const p of ps){
       const dx=u.x-p.x,dy=u.y-p.y,d=Math.hypot(dx,dy)||1,r=SR+QR;if(d>=r)continue;
       const nx=dx/d,ny=dy/d,v=(p.vx-u.vx)*nx+(p.vy-u.vy)*ny;u.x+=nx*(r-d);u.y+=ny*(r-d);
-      if(v>0){u.vx+=1.85*v*nx;u.vy+=1.85*v*ny;p.vx-=v*nx*.15;p.vy-=v*ny*.15;clack(u.x-nx*QR,u.y-ny*QR,v)}
+      if(v>0){u.vx+=KICK*v*nx;u.vy+=KICK*v*ny;p.vx-=v*nx*.15;p.vy-=v*ny*.15;clack(u.x-nx*QR,u.y-ny*QR,v)}
     }
     const v=rim(u,QR,BOUNCE,true);if(v>90)clack(u.x,u.y,v*.6);
     for(const p of ps){const dx=p.x-u.x,dy=p.y-u.y,d=Math.hypot(dx,dy)||1,o=SR+QR-d;if(o>0){p.x+=dx/d*o;p.y+=dy/d*o;rim(p,SR,0)}} // squeezed against the edge
@@ -121,7 +124,7 @@ addGame({
   blurb:'Fast air hockey with one or two pucks. First to seven goals.',
   state:()=>pucks,
   how:'Move your striker and knock the red puck into the other slot. You stay on your own half. The action key is a quick lunge for a harder hit.',
-  options:{pucks:['Pucks',[1,2]]},
+  options:{speed:['Puck speed',['Slow','Normal','Fast','Crazy']],pucks:['Pucks',[1,2]]},
   keys:['<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move<br><kbd>Space</kbd> lunge','<kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> move<br><kbd>Enter</kbd> lunge'],
   cast:[{c:2,w:0},{c:7,w:0,oc:'#f0802b'}],
   layout(){S=Math.min(W/1040,H/530);ox=W/2;oy=H-226*S-(H-530*S)*(H>W?.5:.3)},
